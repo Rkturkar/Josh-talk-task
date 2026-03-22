@@ -1,0 +1,46 @@
+project:
+  name: hindi_speech_finetuning
+  version: "1.0.0"
+  description: Hindi speech fine-tuning dataset pipeline
+
+paths:
+  raw_data: data/raw/ft_data_raw.csv
+  processed_data: data/processed/
+  output_data: data/output/
+  logs: logs/
+  models: models/
+
+data:
+  language: hi
+  sample_rate: 16000
+  min_duration: 300       # seconds — skip recordings shorter than 5 min
+  max_duration: 1800      # seconds — skip recordings longer than 30 min
+  pair_by: duration       # field used to pair speakers in same conversation
+
+preprocessing:
+  normalize_audio: true
+  trim_silence: true
+  silence_threshold_db: -40
+  chunk_size_seconds: 30  # split long audio into chunks for fine-tuning
+
+dataset:
+  format: jsonl           # huggingface standard
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  seed: 42
+
+finetuning:
+  model: openai/whisper-small
+  task: transcribe
+  language: hindi
+  batch_size: 8
+  learning_rate: 1.0e-5
+  num_epochs: 3
+  warmup_steps: 500
+  fp16: true
+
+gcp:
+  bucket_base: "https://storage.googleapis.com/joshtalks-data-collection"
+  download_timeout: 60
+  max_retries: 3
